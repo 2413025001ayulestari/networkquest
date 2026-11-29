@@ -23,6 +23,14 @@ class _HomeScreenState extends State<HomeScreen>
   static const Color green = Color(0xFF38FF9D);
   static const Color navy = Color(0xFF031B36);
 
+  bool get isDark =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  Color get secondaryText =>
+      isDark
+          ? const Color(0xFFBFEFFF)
+          : const Color(0xFF45647A);
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +62,14 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  // Tetap terhubung dengan pilihan maskot di GameStore.
+  Future<void> toggleTheme() async {
+    setState(() {
+      widget.store.isDarkMode = !widget.store.isDarkMode;
+    });
+
+    await widget.store.save();
+  }
+
   String get mascotImage {
     if (widget.store.mascot == 'PIXEL') {
       return 'assets/images/Foto Pixel.png';
@@ -63,21 +78,64 @@ class _HomeScreenState extends State<HomeScreen>
     return 'assets/images/Foto Netto.png';
   }
 
-  // Dekorasi awan di belakang konten.
+  // TOMBOL MODE GELAP DAN TERANG.
+  Widget themeButton() {
+    return Tooltip(
+      message: isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap',
+      child: Material(
+        color: isDark
+            ? const Color(0xFF102A43)
+            : const Color(0xFFE2F2FC),
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: toggleTheme,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: 44,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDark
+                    ? cyan.withOpacity(0.8)
+                    : const Color(0xFF75B8D8),
+                width: 1.4,
+              ),
+            ),
+            child: Icon(
+              isDark
+                  ? Icons.wb_sunny_rounded
+                  : Icons.nightlight_round,
+              size: 24,
+              color: isDark
+                  ? const Color(0xFFFFCB42)
+                  : const Color(0xFF245A91),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget cloud({
     double size = 100,
     double opacity = 0.55,
   }) {
     return IgnorePointer(
       child: Opacity(
-        opacity: opacity,
+        opacity: isDark ? opacity : opacity * 0.35,
         child: Icon(
           Icons.cloud_rounded,
           size: size,
-          color: const Color(0xFF397DFF),
-          shadows: const [
+          color: isDark
+              ? const Color(0xFF397DFF)
+              : const Color(0xFF8AC8E8),
+          shadows: [
             Shadow(
-              color: Color(0xFF075BFF),
+              color: isDark
+                  ? const Color(0xFF075BFF)
+                  : const Color(0xFF8AC8E8),
               blurRadius: 22,
             ),
           ],
@@ -86,7 +144,6 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  // Menu neon dengan area sentuh yang tetap nyaman.
   Widget menuTile({
     required IconData icon,
     required String label,
@@ -99,20 +156,25 @@ class _HomeScreenState extends State<HomeScreen>
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(17 * scale),
         border: Border.all(
-          color: accent,
+          color: isDark ? accent : accent.withOpacity(0.8),
           width: 1.7,
         ),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF105087),
-            Color(0xFF062448),
-          ],
+          colors: isDark
+              ? const [
+                  Color(0xFF105087),
+                  Color(0xFF062448),
+                ]
+              : const [
+                  Color(0xFFEAF8FF),
+                  Color(0xFFD5ECFA),
+                ],
         ),
         boxShadow: [
           BoxShadow(
-            color: accent.withOpacity(0.18),
+            color: accent.withOpacity(isDark ? 0.18 : 0.12),
             blurRadius: 12 * scale,
             spreadRadius: 1,
           ),
@@ -136,8 +198,7 @@ class _HomeScreenState extends State<HomeScreen>
                   height: 43 * scale,
                   decoration: BoxDecoration(
                     color: accent.withOpacity(0.17),
-                    borderRadius:
-                        BorderRadius.circular(12 * scale),
+                    borderRadius: BorderRadius.circular(12 * scale),
                     border: Border.all(
                       color: accent,
                       width: 1.4,
@@ -157,7 +218,9 @@ class _HomeScreenState extends State<HomeScreen>
                       label,
                       maxLines: 1,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: isDark
+                            ? Colors.white
+                            : const Color(0xFF102A43),
                         fontSize: 12 * scale,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 0.25,
@@ -190,12 +253,16 @@ class _HomeScreenState extends State<HomeScreen>
         20 * scale,
       ),
       children: [
-        // HEADER: hanya skor di kanan atas.
-        Align(
-          alignment: Alignment.centerRight,
-          child: ScoreChip(
-            score: widget.store.totalScore,
-          ),
+        // HEADER: TOMBOL TEMA DAN SKOR.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            themeButton(),
+            SizedBox(width: 9 * scale),
+            ScoreChip(
+              score: widget.store.totalScore,
+            ),
+          ],
         ),
 
         SizedBox(height: 8 * scale),
@@ -226,9 +293,7 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                   ],
                 ),
-
                 SizedBox(height: 1 * scale),
-
                 Container(
                   width: 174 * scale,
                   height: 174 * scale,
@@ -236,11 +301,15 @@ class _HomeScreenState extends State<HomeScreen>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF087DFF)
-                            .withOpacity(0.22),
-                        navy.withOpacity(0.05),
-                      ],
+                      colors: isDark
+                          ? [
+                              const Color(0xFF087DFF).withOpacity(0.22),
+                              navy.withOpacity(0.05),
+                            ]
+                          : [
+                              const Color(0xFF8BDFFF).withOpacity(0.35),
+                              const Color(0xFFEAF8FF).withOpacity(0.1),
+                            ],
                     ),
                     border: Border.all(
                       color: cyan.withOpacity(0.72),
@@ -257,11 +326,7 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Image.asset(
                     mascotImage,
                     fit: BoxFit.contain,
-                    errorBuilder: (
-                      context,
-                      error,
-                      stackTrace,
-                    ) {
+                    errorBuilder: (context, error, stackTrace) {
                       return Icon(
                         Icons.smart_toy_rounded,
                         size: 95 * scale,
@@ -277,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen>
 
         SizedBox(height: 10 * scale),
 
-        // JUDUL UTAMA.
+        // JUDUL NETWORK.
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
@@ -288,13 +353,15 @@ class _HomeScreenState extends State<HomeScreen>
               height: 0.98,
               fontWeight: FontWeight.w900,
               letterSpacing: -1.5,
-              color: const Color(0xFF8DEEFF),
-              shadows: const [
+              color: isDark
+                  ? const Color(0xFF8DEEFF)
+                  : const Color(0xFF087DAD),
+              shadows: [
                 Shadow(
-                  color: cyan,
+                  color: cyan.withOpacity(isDark ? 1 : 0.35),
                   blurRadius: 17,
                 ),
-                Shadow(
+                const Shadow(
                   color: Color(0xFF005BFF),
                   offset: Offset(2, 4),
                   blurRadius: 2,
@@ -312,11 +379,12 @@ class _HomeScreenState extends State<HomeScreen>
               height: 1.03,
               fontWeight: FontWeight.w900,
               letterSpacing: 1,
-              color: const Color(0xFFFFCB42),
-              shadows: const [
+              color: const Color(0xFFE6A800),
+              shadows: [
                 Shadow(
-                  color: Color(0xFFFF8A00),
-                  offset: Offset(2, 4),
+                  color: const Color(0xFFFF8A00)
+                      .withOpacity(isDark ? 1 : 0.35),
+                  offset: const Offset(2, 4),
                   blurRadius: 2,
                 ),
               ],
@@ -326,7 +394,7 @@ class _HomeScreenState extends State<HomeScreen>
 
         SizedBox(height: 8 * scale),
 
-        // SUBJUDUL DENGAN GARIS CYAN.
+        // SUBJUDUL.
         Container(
           padding: EdgeInsets.symmetric(
             vertical: 9 * scale,
@@ -346,7 +414,7 @@ class _HomeScreenState extends State<HomeScreen>
               'Taklukkan Dunia dan Jaringan',
               maxLines: 1,
               style: TextStyle(
-                color: const Color(0xFFBFEFFF),
+                color: secondaryText,
                 fontSize: 16 * scale,
                 fontWeight: FontWeight.w800,
               ),
@@ -356,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen>
 
         SizedBox(height: 18 * scale),
 
-        // TOMBOL MULAI PETUALANGAN.
+        // MULAI PETUALANGAN.
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(40 * scale),
@@ -490,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen>
 
         SizedBox(height: 17 * scale),
 
-        // PROGRESS LEVEL DARI GAMESTORE.
+        // PROGRESS LEVEL.
         Container(
           padding: EdgeInsets.symmetric(
             horizontal: 10 * scale,
@@ -502,7 +570,9 @@ class _HomeScreenState extends State<HomeScreen>
               color: cyan,
               width: 1.3,
             ),
-            color: const Color(0xFF052C56).withOpacity(0.94),
+            color: isDark
+                ? const Color(0xFF052C56).withOpacity(0.94)
+                : const Color(0xFFE2F3FC),
           ),
           child: Row(
             children: [
@@ -512,8 +582,10 @@ class _HomeScreenState extends State<HomeScreen>
                   child: LinearProgressIndicator(
                     value: completedLevels / 7,
                     minHeight: 10 * scale,
-                    color: const Color(0xFF62FF72),
-                    backgroundColor: const Color(0xFF164C91),
+                    color: const Color(0xFF62C96F),
+                    backgroundColor: isDark
+                        ? const Color(0xFF164C91)
+                        : const Color(0xFFB9D9E9),
                   ),
                 ),
               ),
@@ -524,7 +596,9 @@ class _HomeScreenState extends State<HomeScreen>
                   '$completedLevels/7 LEVEL',
                   maxLines: 1,
                   style: TextStyle(
-                    color: cyan,
+                    color: isDark
+                        ? cyan
+                        : const Color(0xFF087DAD),
                     fontWeight: FontWeight.w900,
                     fontSize: 11 * scale,
                   ),
@@ -539,6 +613,8 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    final dark = isDark;
+
     return Scaffold(
       body: GridBackground(
         child: LayoutBuilder(
@@ -557,7 +633,7 @@ class _HomeScreenState extends State<HomeScreen>
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            cyan.withOpacity(0.10),
+                            cyan.withOpacity(dark ? 0.10 : 0.13),
                             Colors.transparent,
                           ],
                         ),
@@ -614,7 +690,7 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Icon(
                       Icons.hub_rounded,
                       size: 43,
-                      color: cyan.withOpacity(0.24),
+                      color: cyan.withOpacity(dark ? 0.24 : 0.18),
                     ),
                   ),
                 ),
@@ -624,9 +700,6 @@ class _HomeScreenState extends State<HomeScreen>
                   child: SafeArea(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // Skala menyesuaikan tinggi area layar.
-                        // Pada layar pendek, konten mengecil.
-                        // Pada layar tinggi, ukuran tetap dibatasi.
                         final scale = (constraints.maxHeight / 780)
                             .clamp(0.76, 1.0)
                             .toDouble();

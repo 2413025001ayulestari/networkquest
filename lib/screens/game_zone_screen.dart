@@ -14,8 +14,9 @@ class GameZone extends StatefulWidget {
 }
 
 class _GameZoneState extends State<GameZone> {
+
   // ============================================================
-  // SOAL GAME ZONE
+  // SOAL GAME ZONE (TETAP 5 SOAL)
   // ============================================================
 
   static const Map<String, String> words = {
@@ -27,7 +28,7 @@ class _GameZoneState extends State<GameZone> {
   };
 
   // ============================================================
-  // GAMBAR SOAL
+  // GAMBAR SOAL (TETAP MENGGUNAKAN GAMBAR LAMA)
   // ============================================================
 
   static const Map<String, String> images = {
@@ -37,6 +38,21 @@ class _GameZoneState extends State<GameZone> {
     'SUBNET': 'assets/images/game_zone/subnet.png',
     'SERVER': 'assets/images/game_zone/server.png',
   };
+
+  // ============================================================
+  // HURUF PENGECOH ACAK
+  // ============================================================
+
+  static const List<String> alphabet = [
+    'A', 'B', 'C', 'D', 'E', 'F',
+    'G', 'H', 'I', 'J', 'K', 'L',
+    'M', 'N', 'O', 'P', 'Q', 'R',
+    'S', 'T', 'U', 'V', 'W', 'X',
+    'Y', 'Z',
+  ];
+
+  // Jumlah huruf tambahan untuk setiap soal.
+  static const int extraLetterCount = 4;
 
   late String word;
   late List<String> letters;
@@ -72,6 +88,7 @@ class _GameZoneState extends State<GameZone> {
   void initState() {
     super.initState();
 
+    // Acak urutan 5 soal.
     questionOrder = words.keys.toList()..shuffle();
 
     newWord();
@@ -83,14 +100,36 @@ class _GameZoneState extends State<GameZone> {
   }
 
   // ============================================================
-  // SOAL BARU
+  // SOAL BARU + HURUF PENGECOH ACAK
   // ============================================================
 
   void newWord() {
+
+    // Mengambil soal berdasarkan urutan acak.
     word = questionOrder[round];
 
-    letters = word.split('')..shuffle();
+    // Mengambil seluruh huruf dari jawaban.
+    List<String> answerLetters = word.split('');
 
+    // Mengacak kumpulan alfabet.
+    List<String> randomAlphabet = alphabet.toList()
+      ..shuffle();
+
+    // Mengambil 4 huruf pengecoh secara acak.
+    List<String> extraLetters = randomAlphabet
+        .take(extraLetterCount)
+        .toList();
+
+    // Menggabungkan huruf jawaban dan huruf pengecoh.
+    letters = [
+      ...answerLetters,
+      ...extraLetters,
+    ];
+
+    // Mengacak semua pilihan huruf.
+    letters.shuffle();
+
+    // Mengosongkan jawaban sebelumnya.
     answer = '';
 
     selectedIndices.clear();
@@ -104,6 +143,7 @@ class _GameZoneState extends State<GameZone> {
   // ============================================================
 
   Future<void> _playGameZoneMusic() async {
+
     if (!mounted ||
         _isAudioDisposed ||
         !widget.store.sound ||
@@ -112,7 +152,9 @@ class _GameZoneState extends State<GameZone> {
     }
 
     try {
+
       if (!_isMusicPrepared) {
+
         await _gameZonePlayer.setReleaseMode(
           ReleaseMode.loop,
         );
@@ -133,8 +175,11 @@ class _GameZoneState extends State<GameZone> {
       _isMusicPlaying = true;
 
       debugPrint('MUSIK GAME ZONE BERJALAN');
+
     } catch (e) {
+
       _isMusicPlaying = false;
+
       debugPrint('ERROR MUSIK GAME ZONE: $e');
     }
   }
@@ -144,15 +189,20 @@ class _GameZoneState extends State<GameZone> {
   // ============================================================
 
   Future<void> _stopGameZoneMusic() async {
+
     try {
+
       if (_isMusicPlaying && !_isAudioDisposed) {
+
         await _gameZonePlayer.pause();
 
         _isMusicPlaying = false;
       }
 
       debugPrint('MUSIK GAME ZONE DI-PAUSE');
+
     } catch (e) {
+
       debugPrint('ERROR PAUSE MUSIK: $e');
     }
   }
@@ -162,6 +212,7 @@ class _GameZoneState extends State<GameZone> {
   // ============================================================
 
   Future<void> _playEffectAndWait(String fileName) async {
+
     if (!mounted ||
         _isAudioDisposed ||
         !widget.store.sound) {
@@ -169,6 +220,7 @@ class _GameZoneState extends State<GameZone> {
     }
 
     try {
+
       await _effectPlayer.stop();
 
       await _effectPlayer.setReleaseMode(
@@ -190,7 +242,9 @@ class _GameZoneState extends State<GameZone> {
       );
 
       debugPrint('SOUND EFFECT SELESAI');
+
     } catch (e) {
+
       debugPrint('ERROR SOUND EFFECT: $e');
 
       try {
@@ -206,6 +260,7 @@ class _GameZoneState extends State<GameZone> {
   // ============================================================
 
   Future<void> tap(int index) async {
+
     if (isChecking ||
         _isFinishingRound ||
         answer.length >= word.length ||
@@ -214,22 +269,29 @@ class _GameZoneState extends State<GameZone> {
     }
 
     setState(() {
+
       selectedIndices.add(index);
+
       answer += letters[index];
+
     });
 
-    // Musik tetap berjalan ketika memilih huruf.
+    // Tunggu sampai seluruh kotak jawaban terisi.
     if (answer.length != word.length) {
       return;
     }
 
+    // Memeriksa jawaban pemain.
     setState(() {
+
       isCorrect = answer == word;
+
       isChecking = true;
 
       if (isCorrect) {
         score += 50;
       }
+
     });
 
     await _finishRound();
@@ -240,11 +302,13 @@ class _GameZoneState extends State<GameZone> {
   // ============================================================
 
   Future<void> _finishRound() async {
+
     if (_isFinishingRound) return;
 
     _isFinishingRound = true;
 
     try {
+
       // Pause musik sebelum sound effect.
       await _stopGameZoneMusic();
 
@@ -252,10 +316,13 @@ class _GameZoneState extends State<GameZone> {
 
       // Putar suara sesuai hasil jawaban.
       if (isCorrect) {
+
         await _playEffectAndWait(
           'ketika_jawaban_benar.mp3',
         );
+
       } else {
+
         await _playEffectAndWait(
           'ketika_jawaban_salah.mp3',
         );
@@ -263,21 +330,25 @@ class _GameZoneState extends State<GameZone> {
 
       if (!mounted) return;
 
-      // Lanjutkan musik dari posisi sebelumnya.
+      // Lanjutkan musik.
       await _playGameZoneMusic();
 
       if (!mounted) return;
 
-      // Soal terakhir.
+      // Jika seluruh 5 soal selesai.
       if (round == questionOrder.length - 1) {
+
         _isFinishingRound = false;
 
         showDialog<void>(
           context: context,
           barrierDismissible: false,
           builder: (dialogContext) {
+
             return AlertDialog(
+
               backgroundColor: const Color(0xFF102A43),
+
               title: const Text(
                 'GAME ZONE SELESAI',
                 style: TextStyle(
@@ -285,6 +356,7 @@ class _GameZoneState extends State<GameZone> {
                   fontWeight: FontWeight.w900,
                 ),
               ),
+
               content: Text(
                 'Skor bonusmu: $score',
                 style: const TextStyle(
@@ -292,31 +364,44 @@ class _GameZoneState extends State<GameZone> {
                   fontSize: 17,
                 ),
               ),
+
               actions: [
+
                 FilledButton(
                   onPressed: () async {
+
                     await _stopGameZoneMusic();
 
                     if (!mounted) return;
 
                     Navigator.pop(dialogContext);
+
                     Navigator.pop(context);
                   },
+
                   child: const Text('SELESAI'),
                 ),
               ],
             );
           },
         );
+
       } else {
+
+        // Berpindah ke soal berikutnya.
         setState(() {
+
           round++;
+
           newWord();
+
         });
 
         _isFinishingRound = false;
       }
+
     } catch (e) {
+
       debugPrint('ERROR PROSES JAWABAN: $e');
 
       _isFinishingRound = false;
@@ -332,17 +417,23 @@ class _GameZoneState extends State<GameZone> {
   // ============================================================
 
   void resetAnswer() {
+
     if (isChecking || _isFinishingRound) {
       return;
     }
 
     setState(() {
+
       answer = '';
+
       selectedIndices.clear();
+
+      // Acak kembali pilihan huruf.
       letters.shuffle();
+
     });
 
-    // Tidak menghentikan musik.
+    // Musik tetap berjalan.
   }
 
   // ============================================================
@@ -350,7 +441,9 @@ class _GameZoneState extends State<GameZone> {
   // ============================================================
 
   String get mascotImage {
+
     if (widget.store.mascot == 'PIXEL') {
+
       return 'assets/images/Foto Pixel.png';
     }
 
@@ -363,10 +456,13 @@ class _GameZoneState extends State<GameZone> {
 
   @override
   void dispose() {
+
     _isAudioDisposed = true;
+
     _isMusicPlaying = false;
 
     _gameZonePlayer.dispose();
+
     _effectPlayer.dispose();
 
     super.dispose();
@@ -378,15 +474,25 @@ class _GameZoneState extends State<GameZone> {
 
   @override
   Widget build(BuildContext context) {
+
     final String? currentImage = images[word];
 
     return Scaffold(
+
       body: GridBackground(
+
         child: SafeArea(
+
           child: ListView(
+
             padding: const EdgeInsets.all(18),
+
             children: [
+
+              // ==================================================
               // JUDUL
+              // ==================================================
+
               const AppTitle(
                 'GAME ZONE',
                 'Susun istilah jaringan komputer',
@@ -394,10 +500,16 @@ class _GameZoneState extends State<GameZone> {
 
               const SizedBox(height: 20),
 
+              // ==================================================
               // RONDE DAN SKOR
+              // ==================================================
+
               Row(
+
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                 children: [
+
                   Text(
                     'RONDE ${round + 1}/5',
                     style: const TextStyle(
@@ -406,6 +518,7 @@ class _GameZoneState extends State<GameZone> {
                       fontSize: 15,
                     ),
                   ),
+
                   Text(
                     'SKOR: $score',
                     style: const TextStyle(
@@ -419,15 +532,26 @@ class _GameZoneState extends State<GameZone> {
 
               const SizedBox(height: 18),
 
+              // ==================================================
               // MASKOT PEMAIN
+              // ==================================================
+
               Center(
+
                 child: SizedBox(
+
                   width: 90,
+
                   height: 90,
+
                   child: Image.asset(
+
                     mascotImage,
+
                     fit: BoxFit.contain,
+
                     errorBuilder: (context, error, stackTrace) {
+
                       debugPrint(
                         'Gagal memuat maskot: $mascotImage',
                       );
@@ -444,18 +568,29 @@ class _GameZoneState extends State<GameZone> {
 
               const SizedBox(height: 18),
 
+              // ==================================================
               // GAMBAR PERANGKAT
+              // ==================================================
+
               Container(
+
                 width: double.infinity,
+
                 height: 220,
+
                 padding: const EdgeInsets.all(12),
+
                 decoration: BoxDecoration(
+
                   color: const Color(0xFF102A43),
+
                   borderRadius: BorderRadius.circular(18),
+
                   border: Border.all(
                     color: cyan,
                     width: 1.5,
                   ),
+
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x3322D3EE),
@@ -464,7 +599,9 @@ class _GameZoneState extends State<GameZone> {
                     ),
                   ],
                 ),
+
                 child: currentImage == null
+
                     ? const Center(
                         child: Text(
                           'Gambar tidak ditemukan.',
@@ -473,32 +610,45 @@ class _GameZoneState extends State<GameZone> {
                           ),
                         ),
                       )
+
                     : Image.asset(
+
                         currentImage,
+
                         key: ValueKey(currentImage),
+
                         fit: BoxFit.contain,
+
                         errorBuilder: (context, error, stackTrace) {
+
                           debugPrint(
                             'Gagal memuat gambar: $currentImage',
                           );
 
                           return Column(
+
                             mainAxisAlignment:
                                 MainAxisAlignment.center,
+
                             children: [
+
                               const Icon(
                                 Icons.image_not_supported_outlined,
                                 color: Colors.orangeAccent,
                                 size: 42,
                               ),
+
                               const SizedBox(height: 10),
+
                               const Text(
                                 'Gambar gagal dimuat',
                                 style: TextStyle(
                                   color: Colors.white70,
                                 ),
                               ),
+
                               const SizedBox(height: 5),
+
                               Text(
                                 currentImage,
                                 textAlign: TextAlign.center,
@@ -515,10 +665,16 @@ class _GameZoneState extends State<GameZone> {
 
               const SizedBox(height: 18),
 
+              // ==================================================
               // PETUNJUK
+              // ==================================================
+
               Text(
+
                 words[word]!,
+
                 textAlign: TextAlign.center,
+
                 style: const TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -539,27 +695,43 @@ class _GameZoneState extends State<GameZone> {
 
               const SizedBox(height: 22),
 
+              // ==================================================
               // KOTAK JAWABAN
+              // ==================================================
+
               Container(
+
                 height: 60,
+
                 alignment: Alignment.center,
+
                 decoration: BoxDecoration(
+
                   color: const Color(0xFF102A43),
+
                   borderRadius: BorderRadius.circular(14),
+
                   border: Border.all(
+
                     color: isChecking
                         ? (isCorrect ? lime : Colors.redAccent)
                         : cyan,
+
                     width: 1.5,
                   ),
                 ),
+
                 child: FittedBox(
+
                   fit: BoxFit.scaleDown,
+
                   child: Text(
+
                     answer
                         .padRight(word.length, '_')
                         .split('')
                         .join(' '),
+
                     style: const TextStyle(
                       fontSize: 25,
                       fontWeight: FontWeight.w900,
@@ -572,13 +744,20 @@ class _GameZoneState extends State<GameZone> {
 
               const SizedBox(height: 12),
 
+              // ==================================================
               // HASIL JAWABAN
+              // ==================================================
+
               if (isChecking)
+
                 Text(
+
                   isCorrect
                       ? 'Benar! +50 poin'
                       : 'Belum tepat! Jawaban: $word',
+
                   textAlign: TextAlign.center,
+
                   style: TextStyle(
                     color: isCorrect ? lime : Colors.redAccent,
                     fontWeight: FontWeight.bold,
@@ -588,39 +767,64 @@ class _GameZoneState extends State<GameZone> {
 
               const SizedBox(height: 18),
 
-              // PILIHAN HURUF
+              // ==================================================
+              // PILIHAN HURUF ACAK + PENGECOH
+              // ==================================================
+
               Wrap(
+
                 alignment: WrapAlignment.center,
+
                 spacing: 9,
+
                 runSpacing: 9,
+
                 children: List.generate(
+
                   letters.length,
+
                   (index) {
+
                     final letter = letters[index];
+
                     final used = selectedIndices.contains(index);
 
                     return SizedBox(
+
                       width: 48,
+
                       height: 48,
+
                       child: FilledButton(
+
                         onPressed:
+
                             !used &&
-                                    answer.length < word.length &&
-                                    !isChecking &&
-                                    !_isFinishingRound
+                            answer.length < word.length &&
+                            !isChecking &&
+                            !_isFinishingRound
+
                                 ? () => tap(index)
                                 : null,
+
                         style: FilledButton.styleFrom(
+
                           padding: EdgeInsets.zero,
+
                           backgroundColor: const Color(0xFF176B87),
+
                           disabledBackgroundColor:
                               const Color(0xFF263746),
+
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
+
                         child: Text(
+
                           letter,
+
                           style: const TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w900,
@@ -634,23 +838,33 @@ class _GameZoneState extends State<GameZone> {
 
               const SizedBox(height: 18),
 
+              // ==================================================
               // HAPUS JAWABAN
+              // ==================================================
+
               OutlinedButton.icon(
+
                 onPressed:
                     !isChecking && !_isFinishingRound
                         ? resetAnswer
                         : null,
+
                 icon: const Icon(
                   Icons.backspace_outlined,
                 ),
+
                 label: const Text(
                   'HAPUS JAWABAN',
                 ),
+
                 style: OutlinedButton.styleFrom(
+
                   foregroundColor: cyan,
+
                   side: const BorderSide(
                     color: cyan,
                   ),
+
                   padding: const EdgeInsets.symmetric(
                     vertical: 13,
                   ),

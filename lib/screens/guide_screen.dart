@@ -1,3 +1,4 @@
+
 part of '../main.dart';
 
 class GuideScreen extends StatelessWidget {
@@ -484,6 +485,142 @@ class GuideDetailScreen extends StatelessWidget {
     required this.content,
   });
 
+  // ============================================================
+  // DAFTAR GAMBAR MATERI
+  // GAMBAR HANYA UNTUK PERANGKAT, KABEL, DAN FIREWALL
+  // ============================================================
+
+  static const Map<String, Map<String, String>> guideImages = {
+    // PERANGKAT JARINGAN
+    'PERANGKAT JARINGAN': {
+      '1. ROUTER': 'assets/images/game_zone/router.png',
+      '2. SWITCH': 'assets/images/game_zone/switch.png',
+      '3. ACCESS POINT': 'assets/images/game_zone/access_point.png',
+      '4. MODEM': 'assets/images/game_zone/modem.png',
+      '5. SERVER': 'assets/images/game_zone/server.png',
+    },
+
+    // KABEL DAN MEDIA JARINGAN
+    'KABEL & MEDIA JARINGAN': {
+      '1. KABEL UTP': 'assets/images/game_zone/utp_cable.png',
+      '2. STRAIGHT-THROUGH':
+          'assets/images/game_zone/straight_through.png',
+      '3. CROSSOVER': 'assets/images/game_zone/crossover.png',
+      '4. FIBER OPTIC': 'assets/images/game_zone/fiber_optic.png',
+      '5. WIRELESS': 'assets/images/game_zone/access_point.png',
+    },
+
+    // PROTOKOL JARINGAN
+    // HANYA FIREWALL YANG DIBERI GAMBAR
+    'PROTOKOL JARINGAN': {
+      '6. FIREWALL': 'assets/images/game_zone/firewall.png',
+    },
+  };
+
+  // ============================================================
+  // MENAMPILKAN MATERI DAN GAMBAR
+  // ============================================================
+
+  Widget _buildGuideContent() {
+    final paragraphs = content.trim().split(
+      RegExp(r'\n\s*\n'),
+    );
+
+    final images = guideImages[title] ?? const <String, String>{};
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: paragraphs.map((paragraph) {
+        final text = paragraph.trim();
+
+        // Mencocokkan judul submateri dengan gambar.
+        // Jika tidak ada di map, gambar tidak ditampilkan.
+        final imagePath = images[text];
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // TEKS MATERI
+              Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 1.65,
+                  color: Colors.white,
+                ),
+              ),
+
+              // GAMBAR HANYA PADA SUBMATERI YANG DIPILIH
+              if (imagePath != null) ...[
+                const SizedBox(height: 12),
+
+                Container(
+                  width: double.infinity,
+                  height: 165,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B2236),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFF244B68),
+                    ),
+                  ),
+                  child: Image.asset(
+                    imagePath,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      debugPrint(
+                        'Gambar gagal dimuat: $imagePath',
+                      );
+
+                      return Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.image_not_supported_outlined,
+                            color: Colors.white54,
+                            size: 34,
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          const Text(
+                            'Gambar belum tersedia',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+
+                          const SizedBox(height: 4),
+
+                          Text(
+                            imagePath.split('/').last,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  // ============================================================
+  // BUILD HALAMAN DETAIL
+  // ============================================================
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -496,6 +633,7 @@ class GuideDetailScreen extends StatelessWidget {
             30,
           ),
           children: [
+            // JUDUL DAN TOMBOL KEMBALI
             Row(
               children: [
                 IconButton(
@@ -524,6 +662,7 @@ class GuideDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 18),
 
+            // HEADER MATERI
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -566,6 +705,7 @@ class GuideDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 16),
 
+            // ISI MATERI DAN GAMBAR
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -576,18 +716,12 @@ class GuideDetailScreen extends StatelessWidget {
                   color: const Color(0xFF244B68),
                 ),
               ),
-              child: Text(
-                content,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.65,
-                  color: Colors.white,
-                ),
-              ),
+              child: _buildGuideContent(),
             ),
 
             const SizedBox(height: 20),
 
+            // TOMBOL KEMBALI
             FilledButton.icon(
               onPressed: () {
                 Navigator.pop(context);

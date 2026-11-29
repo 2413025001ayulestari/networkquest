@@ -108,7 +108,7 @@ class _QuizScreenState extends State<QuizScreen> {
       }
     });
 
-    // Jawaban benar.
+    // JAWABAN BENAR.
     if (correct) {
       debugPrint('JAWABAN BENAR');
 
@@ -117,7 +117,7 @@ class _QuizScreenState extends State<QuizScreen> {
       );
     }
 
-    // Jawaban salah dan nyawa habis.
+    // JAWABAN SALAH DAN NYAWA HABIS.
     else if (lives <= 0) {
       debugPrint('JAWABAN SALAH: NYAWA HABIS');
 
@@ -126,7 +126,7 @@ class _QuizScreenState extends State<QuizScreen> {
       );
     }
 
-    // Jawaban salah, tetapi nyawa masih tersedia.
+    // JAWABAN SALAH, TETAPI NYAWA MASIH TERSEDIA.
     else {
       debugPrint('JAWABAN SALAH');
 
@@ -248,6 +248,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
                 if (lives > 0) ...[
                   const SizedBox(height: 8),
+
                   Text(
                     'Jawaban benar: ${score ~/ 5} dari ${qs.length} soal',
                     textAlign: TextAlign.center,
@@ -355,7 +356,9 @@ class _QuizScreenState extends State<QuizScreen> {
                   size: 60,
                   color: Colors.orange,
                 ),
+
                 const SizedBox(height: 16),
+
                 const Text(
                   'Soal untuk level ini belum tersedia.',
                   textAlign: TextAlign.center,
@@ -364,7 +367,9 @@ class _QuizScreenState extends State<QuizScreen> {
                     fontSize: 18,
                   ),
                 ),
+
                 const SizedBox(height: 20),
+
                 FilledButton(
                   onPressed: () {
                     Navigator.pop(context);
@@ -385,7 +390,10 @@ class _QuizScreenState extends State<QuizScreen> {
         child: ListView(
           padding: const EdgeInsets.all(18),
           children: [
+
+            // ==================================================
             // JUDUL LEVEL
+            // ==================================================
 
             AppTitle(
               'LEVEL ${widget.level}',
@@ -394,7 +402,9 @@ class _QuizScreenState extends State<QuizScreen> {
 
             const SizedBox(height: 18),
 
+            // ==================================================
             // SKOR DAN NYAWA
+            // ==================================================
 
             Row(
               children: [
@@ -421,7 +431,9 @@ class _QuizScreenState extends State<QuizScreen> {
 
             const SizedBox(height: 14),
 
+            // ==================================================
             // PROGRESS SOAL
+            // ==================================================
 
             LinearProgressIndicator(
               value: (index + 1) / qs.length,
@@ -444,7 +456,9 @@ class _QuizScreenState extends State<QuizScreen> {
 
             const SizedBox(height: 22),
 
+            // ==================================================
             // GAMBAR SOAL ATAU MASKOT
+            // ==================================================
 
             Center(
               child: Container(
@@ -489,7 +503,9 @@ class _QuizScreenState extends State<QuizScreen> {
               ),
             ),
 
+            // ==================================================
             // PERTANYAAN
+            // ==================================================
 
             Text(
               q.prompt,
@@ -502,22 +518,33 @@ class _QuizScreenState extends State<QuizScreen> {
 
             const SizedBox(height: 24),
 
+            // ==================================================
             // PILIHAN JAWABAN
+            // ==================================================
 
             ...List.generate(
               q.options.length,
               (i) {
-                final bool correct = i == q.answer;
+                // Periksa apakah pilihan ini dipilih pemain.
+                final bool isSelected = selected == i;
+
+                // Hanya pilihan pemain yang benar diberi hijau.
+                final bool correct =
+                    answered &&
+                    isSelected &&
+                    i == q.answer;
+
+                // Hanya pilihan pemain yang salah diberi merah.
+                final bool wrong =
+                    answered &&
+                    isSelected &&
+                    i != q.answer;
 
                 Color? color;
 
-                if (answered && correct) {
+                if (correct) {
                   color = lime;
-                }
-
-                if (answered &&
-                    selected == i &&
-                    !correct) {
+                } else if (wrong) {
                   color = Colors.redAccent;
                 }
 
@@ -527,22 +554,28 @@ class _QuizScreenState extends State<QuizScreen> {
                     onPressed: answered || _processing
                         ? null
                         : () => pick(i),
+
                     style: OutlinedButton.styleFrom(
                       backgroundColor: color?.withValues(
                         alpha: 0.18,
                       ),
+
                       foregroundColor: cream,
                       disabledForegroundColor: cream,
+
                       side: BorderSide(
                         color: color ??
                             const Color(0xFF34617D),
                         width: 2,
                       ),
+
                       minimumSize: const Size.fromHeight(54),
+
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
+
                     child: Row(
                       children: [
                         Expanded(
@@ -555,15 +588,15 @@ class _QuizScreenState extends State<QuizScreen> {
                           ),
                         ),
 
-                        if (answered && correct)
+                        // TANDA CENTANG JIKA JAWABAN BENAR.
+                        if (correct)
                           const Icon(
                             Icons.check_circle_rounded,
                             color: lime,
                           ),
 
-                        if (answered &&
-                            selected == i &&
-                            !correct)
+                        // TANDA SILANG JIKA JAWABAN SALAH.
+                        if (wrong)
                           const Icon(
                             Icons.cancel_rounded,
                             color: Colors.redAccent,
@@ -575,9 +608,14 @@ class _QuizScreenState extends State<QuizScreen> {
               },
             ),
 
+            // ==================================================
             // INFORMASI JAWABAN
+            // HANYA MUNCUL JIKA JAWABAN BENAR
+            // ==================================================
 
-            if (answered) ...[
+            if (answered && selected == q.answer) ...[
+              const SizedBox(height: 8),
+
               Card(
                 color: const Color(0xFF102A43),
                 child: Padding(
@@ -585,13 +623,9 @@ class _QuizScreenState extends State<QuizScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        selected == q.answer
-                            ? Icons.check_circle_rounded
-                            : Icons.info_outline_rounded,
-                        color: selected == q.answer
-                            ? lime
-                            : orange,
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: lime,
                       ),
 
                       const SizedBox(width: 10),
@@ -608,10 +642,14 @@ class _QuizScreenState extends State<QuizScreen> {
                   ),
                 ),
               ),
+            ],
 
+            // ==================================================
+            // TOMBOL SOAL BERIKUTNYA / HASIL
+            // ==================================================
+
+            if (answered) ...[
               const SizedBox(height: 8),
-
-              // TOMBOL SOAL BERIKUTNYA / HASIL
 
               FilledButton(
                 onPressed: _processing ? null : next,
