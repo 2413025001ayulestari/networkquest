@@ -1,4 +1,3 @@
-
 part of '../main.dart';
 
 class MascotScreen extends StatefulWidget {
@@ -45,6 +44,7 @@ class _MascotScreenState extends State<MascotScreen> {
                     await widget.store.save();
 
                     if (!mounted) return;
+
                     setState(() {});
                   },
                   borderRadius: BorderRadius.circular(16),
