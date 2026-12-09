@@ -25,7 +25,6 @@ class _NetworkQuestAppState extends State<NetworkQuestApp> {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'Network Quest',
-
           themeMode: store.isDarkMode
               ? ThemeMode.dark
               : ThemeMode.light,
