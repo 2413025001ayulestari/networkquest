@@ -36,6 +36,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _prepareSplash() async {
     if (_started || !mounted) return;
+
     _started = true;
 
     try {
@@ -54,6 +55,7 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.delayed(const Duration(seconds: 4));
 
     if (!mounted || _navigated) return;
+
     _navigated = true;
 
     Navigator.of(context).pushReplacement(
@@ -62,8 +64,12 @@ class _SplashScreenState extends State<SplashScreen>
         pageBuilder: (context, animation, secondaryAnimation) {
           return HomeScreen(store: widget.store);
         },
-        transitionsBuilder:
-            (context, animation, secondaryAnimation, child) {
+        transitionsBuilder: (
+          context,
+          animation,
+          secondaryAnimation,
+          child,
+        ) {
           return FadeTransition(
             opacity: animation,
             child: child,
