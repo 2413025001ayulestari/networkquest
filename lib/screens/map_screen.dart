@@ -1,4 +1,3 @@
-
 part of '../main.dart';
 
 class MapScreen extends StatefulWidget {
