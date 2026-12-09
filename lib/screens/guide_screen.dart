@@ -356,6 +356,9 @@ Protokol membuat komunikasi jaringan dapat berlangsung secara teratur. DHCP memb
 
   @override
   Widget build(BuildContext context) {
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: GridBackground(
         child: ListView(
@@ -373,101 +376,100 @@ Protokol membuat komunikasi jaringan dapat berlangsung secara teratur. DHCP memb
 
             const SizedBox(height: 24),
 
-            ...items.map(
-              (item) {
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 42,
-                              height: 42,
-                              decoration: BoxDecoration(
-                                color: cyan.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                item.$2,
-                                color: cyan,
-                              ),
+            ...items.map((item) {
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: cyan.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(12),
                             ),
-
-                            const SizedBox(width: 12),
-
-                            Expanded(
-                              child: Text(
-                                item.$1,
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
+                            child: Icon(
+                              item.$2,
+                              color: cyan,
                             ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        Text(
-                          item.$3,
-                          style: const TextStyle(
-                            color: Color(0xFF9DB5C8),
-                            fontSize: 14,
-                            height: 1.5,
                           ),
-                        ),
 
-                        const SizedBox(height: 14),
+                          const SizedBox(width: 12),
 
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => GuideDetailScreen(
-                                    title: item.$4,
-                                    icon: item.$2,
-                                    content: item.$5,
-                                  ),
-                                ),
-                              );
-                            },
-                            icon: const Icon(
-                              Icons.menu_book_rounded,
-                              size: 18,
-                            ),
-                            label: const Text(
-                              'LIHAT DETAIL',
-                              style: TextStyle(
+                          Expanded(
+                            child: Text(
+                              item.$1,
+                              style: const TextStyle(
+                                fontSize: 17,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
-                            style: TextButton.styleFrom(
-                              foregroundColor: lime,
-                              padding: EdgeInsets.zero,
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      Text(
+                        item.$3,
+                        style: TextStyle(
+                          color: isDark
+                              ? const Color(0xFF9DB5C8)
+                              : const Color(0xFF58758A),
+                          fontSize: 14,
+                          height: 1.5,
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => GuideDetailScreen(
+                                  title: item.$4,
+                                  icon: item.$2,
+                                  content: item.$5,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.menu_book_rounded,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'LIHAT DETAIL',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: lime,
+                            padding: EdgeInsets.zero,
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            }),
           ],
         ),
       ),
     );
   }
 }
-
 
 // ============================================================
 // HALAMAN DETAIL MATERI
@@ -485,13 +487,8 @@ class GuideDetailScreen extends StatelessWidget {
     required this.content,
   });
 
-  // ============================================================
   // DAFTAR GAMBAR MATERI
-  // GAMBAR HANYA UNTUK PERANGKAT, KABEL, DAN FIREWALL
-  // ============================================================
-
   static const Map<String, Map<String, String>> guideImages = {
-    // PERANGKAT JARINGAN
     'PERANGKAT JARINGAN': {
       '1. ROUTER': 'assets/images/game_zone/router.png',
       '2. SWITCH': 'assets/images/game_zone/switch.png',
@@ -500,7 +497,6 @@ class GuideDetailScreen extends StatelessWidget {
       '5. SERVER': 'assets/images/game_zone/server.png',
     },
 
-    // KABEL DAN MEDIA JARINGAN
     'KABEL & MEDIA JARINGAN': {
       '1. KABEL UTP': 'assets/images/game_zone/utp_cable.png',
       '2. STRAIGHT-THROUGH':
@@ -510,18 +506,16 @@ class GuideDetailScreen extends StatelessWidget {
       '5. WIRELESS': 'assets/images/game_zone/access_point.png',
     },
 
-    // PROTOKOL JARINGAN
-    // HANYA FIREWALL YANG DIBERI GAMBAR
     'PROTOKOL JARINGAN': {
       '6. FIREWALL': 'assets/images/game_zone/firewall.png',
     },
   };
 
-  // ============================================================
   // MENAMPILKAN MATERI DAN GAMBAR
-  // ============================================================
+  Widget _buildGuideContent(BuildContext context) {
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
 
-  Widget _buildGuideContent() {
     final paragraphs = content.trim().split(
       RegExp(r'\n\s*\n'),
     );
@@ -532,9 +526,6 @@ class GuideDetailScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: paragraphs.map((paragraph) {
         final text = paragraph.trim();
-
-        // Mencocokkan judul submateri dengan gambar.
-        // Jika tidak ada di map, gambar tidak ditampilkan.
         final imagePath = images[text];
 
         return Padding(
@@ -545,14 +536,16 @@ class GuideDetailScreen extends StatelessWidget {
               // TEKS MATERI
               Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 1.65,
-                  color: Colors.white,
+                  color: isDark
+                      ? Colors.white
+                      : const Color(0xFF18364D),
                 ),
               ),
 
-              // GAMBAR HANYA PADA SUBMATERI YANG DIPILIH
+              // GAMBAR MATERI
               if (imagePath != null) ...[
                 const SizedBox(height: 12),
 
@@ -561,10 +554,14 @@ class GuideDetailScreen extends StatelessWidget {
                   height: 165,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0B2236),
+                    color: isDark
+                        ? const Color(0xFF0B2236)
+                        : const Color(0xFFE5F0F6),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFF244B68),
+                      color: isDark
+                          ? const Color(0xFF244B68)
+                          : const Color(0xFFB8D3E2),
                     ),
                   ),
                   child: Image.asset(
@@ -578,18 +575,22 @@ class GuideDetailScreen extends StatelessWidget {
                       return Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.image_not_supported_outlined,
-                            color: Colors.white54,
+                            color: isDark
+                                ? Colors.white54
+                                : const Color(0xFF58758A),
                             size: 34,
                           ),
 
                           const SizedBox(height: 8),
 
-                          const Text(
+                          Text(
                             'Gambar belum tersedia',
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: isDark
+                                  ? Colors.white70
+                                  : const Color(0xFF58758A),
                               fontSize: 12,
                             ),
                           ),
@@ -599,8 +600,10 @@ class GuideDetailScreen extends StatelessWidget {
                           Text(
                             imagePath.split('/').last,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white54,
+                            style: TextStyle(
+                              color: isDark
+                                  ? Colors.white54
+                                  : const Color(0xFF7893A5),
                               fontSize: 11,
                             ),
                           ),
@@ -617,12 +620,12 @@ class GuideDetailScreen extends StatelessWidget {
     );
   }
 
-  // ============================================================
   // BUILD HALAMAN DETAIL
-  // ============================================================
-
   @override
   Widget build(BuildContext context) {
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: GridBackground(
         child: ListView(
@@ -640,9 +643,11 @@ class GuideDetailScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_rounded,
-                    color: Colors.white,
+                    color: isDark
+                        ? Colors.white
+                        : const Color(0xFF102A43),
                   ),
                 ),
 
@@ -666,10 +671,14 @@ class GuideDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF102A43),
+                color: isDark
+                    ? const Color(0xFF102A43)
+                    : const Color(0xFFF7FBFD),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: const Color(0xFF244B68),
+                  color: isDark
+                      ? const Color(0xFF244B68)
+                      : const Color(0xFFB8D3E2),
                 ),
               ),
               child: Column(
@@ -710,13 +719,17 @@ class GuideDetailScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF102A43),
+                color: isDark
+                    ? const Color(0xFF102A43)
+                    : const Color(0xFFF7FBFD),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: const Color(0xFF244B68),
+                  color: isDark
+                      ? const Color(0xFF244B68)
+                      : const Color(0xFFB8D3E2),
                 ),
               ),
-              child: _buildGuideContent(),
+              child: _buildGuideContent(context),
             ),
 
             const SizedBox(height: 20),

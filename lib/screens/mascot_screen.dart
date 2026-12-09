@@ -1,3 +1,4 @@
+
 part of '../main.dart';
 
 class MascotScreen extends StatefulWidget {
@@ -14,99 +15,109 @@ class MascotScreen extends StatefulWidget {
 
 class _MascotScreenState extends State<MascotScreen> {
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: GridBackground(
-          child: ListView(
-            padding: const EdgeInsets.all(18),
-            children: [
-              const AppTitle(
-                'PILIH MASKOT',
-                'Siapa yang menemani petualanganmu?',
-              ),
+  Widget build(BuildContext context) {
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
 
-              const SizedBox(height: 24),
+    return Scaffold(
+      body: GridBackground(
+        child: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            const AppTitle(
+              'PILIH MASKOT',
+              'Siapa yang menemani petualanganmu?',
+            ),
 
-              ...['NETTO', 'PIXEL'].map((name) {
-                final chosen = widget.store.mascot == name;
+            const SizedBox(height: 24),
 
-                final imagePath = name == 'NETTO'
-                    ? 'assets/images/Foto Netto.png'
-                    : 'assets/images/Foto Pixel.png';
+            ...['NETTO', 'PIXEL'].map((name) {
+              final chosen = widget.store.mascot == name;
 
-                return Card(
-                  child: InkWell(
-                    onTap: () async {
-                      widget.store.mascot = name;
-                      await widget.store.save();
-                      setState(() {});
-                    },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.all(22),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: Image.asset(
-                              imagePath,
-                              width: 92,
-                              height: 92,
-                              fit: BoxFit.cover,
-                            ),
+              final imagePath = name == 'NETTO'
+                  ? 'assets/images/Foto Netto.png'
+                  : 'assets/images/Foto Pixel.png';
+
+              return Card(
+                child: InkWell(
+                  onTap: () async {
+                    widget.store.mascot = name;
+                    await widget.store.save();
+
+                    if (!mounted) return;
+                    setState(() {});
+                  },
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            imagePath,
+                            width: 92,
+                            height: 92,
+                            fit: BoxFit.cover,
                           ),
+                        ),
 
-                          const SizedBox(width: 20),
+                        const SizedBox(width: 20),
 
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  name,
-                                  style: const TextStyle(
-                                    fontSize: 25,
-                                    fontWeight: FontWeight.w900,
-                                  ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                style: const TextStyle(
+                                  fontSize: 25,
+                                  fontWeight: FontWeight.w900,
                                 ),
+                              ),
 
-                                Text(
-                                  name == 'NETTO'
-                                      ? 'Si jagoan router'
-                                      : 'Si jago atur IP',
-                                  style: const TextStyle(
-                                    color: Color(0xFF9DB5C8),
-                                  ),
+                              Text(
+                                name == 'NETTO'
+                                    ? 'Si jagoan router'
+                                    : 'Si jago atur IP',
+                                style: TextStyle(
+                                  color: isDark
+                                      ? const Color(0xFF9DB5C8)
+                                      : const Color(0xFF58758A),
                                 ),
+                              ),
 
-                                const SizedBox(height: 10),
+                              const SizedBox(height: 10),
 
-                                Text(
-                                  chosen
-                                      ? 'DIPAKAI'
-                                      : 'KETUK UNTUK PILIH',
-                                  style: TextStyle(
-                                    color: chosen ? lime : cyan,
-                                    fontWeight: FontWeight.w900,
-                                  ),
+                              Text(
+                                chosen
+                                    ? 'DIPAKAI'
+                                    : 'KETUK UNTUK PILIH',
+                                style: TextStyle(
+                                  color: chosen ? lime : cyan,
+                                  fontWeight: FontWeight.w900,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
+                        ),
 
-                          if (chosen)
-                            const Icon(
-                              Icons.check_circle_rounded,
-                              color: lime,
-                              size: 30,
-                            ),
-                        ],
-                      ),
+                        if (chosen)
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: lime,
+                            size: 30,
+                          ),
+                      ],
                     ),
                   ),
-                );
-              }),
-            ],
-          ),
+                ),
+              );
+            }),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }

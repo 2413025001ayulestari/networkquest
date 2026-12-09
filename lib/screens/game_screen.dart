@@ -305,8 +305,10 @@ class _QuizScreenState extends State<QuizScreen> {
   // ============================================================
 
   String get displayedImage {
-    // Level 3 selalu menggunakan gambar maskot.
-    if (widget.level == 3) {
+    // Level 3, 5, dan 6 selalu menggunakan gambar maskot.
+    if (widget.level == 3 ||
+        widget.level == 5 ||
+        widget.level == 6) {
       return mascotImage;
     }
 
