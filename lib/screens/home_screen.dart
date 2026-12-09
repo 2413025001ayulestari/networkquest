@@ -26,10 +26,9 @@ class _HomeScreenState extends State<HomeScreen>
   bool get isDark =>
       Theme.of(context).brightness == Brightness.dark;
 
-  Color get secondaryText =>
-      isDark
-          ? const Color(0xFFBFEFFF)
-          : const Color(0xFF45647A);
+  Color get secondaryText => isDark
+      ? const Color(0xFFBFEFFF)
+      : const Color(0xFF45647A);
 
   @override
   void initState() {
@@ -81,7 +80,9 @@ class _HomeScreenState extends State<HomeScreen>
   // TOMBOL MODE GELAP DAN TERANG.
   Widget themeButton() {
     return Tooltip(
-      message: isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap',
+      message: isDark
+          ? 'Ganti ke Mode Terang'
+          : 'Ganti ke Mode Gelap',
       child: Material(
         color: isDark
             ? const Color(0xFF102A43)
@@ -303,12 +304,15 @@ class _HomeScreenState extends State<HomeScreen>
                     gradient: RadialGradient(
                       colors: isDark
                           ? [
-                              const Color(0xFF087DFF).withOpacity(0.22),
+                              const Color(0xFF087DFF)
+                                  .withOpacity(0.22),
                               navy.withOpacity(0.05),
                             ]
                           : [
-                              const Color(0xFF8BDFFF).withOpacity(0.35),
-                              const Color(0xFFEAF8FF).withOpacity(0.1),
+                              const Color(0xFF8BDFFF)
+                                  .withOpacity(0.35),
+                              const Color(0xFFEAF8FF)
+                                  .withOpacity(0.1),
                             ],
                     ),
                     border: Border.all(
